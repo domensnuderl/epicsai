@@ -1,15 +1,14 @@
 # EPICS AI
 
-**The AI companion for EPICS control systems.**
+An [EPICS 7](https://epics-controls.org) installation with an AI assistant that connects lab
+instruments for you.
 
-EPICS AI builds, deploys and runs the [EPICS](https://epics-controls.org) software for your
-lab instruments. Describe them in plain words. Nothing goes live until you approve it.
-
-EPICS is rock solid, but connecting even a simple sensor usually means writing several files
-in several languages by hand: days of expert time per instrument. With EPICS AI it takes a
-few minutes, and every file it writes is plain, standard EPICS that any expert can read and
-change. It works with any EPICS client (Phoebus, `caget`, pyepics, archivers) and keeps
-running when the AI is gone.
+You describe an instrument and what you want to see. The assistant asks the device who it is,
+writes the IOC (`st.cmd`, records, protocol file, alarm limits) and a dashboard, and boots it
+in a sandbox to check that every channel reads. You review the changes and press Deploy. The
+result is standard EPICS: plain files you can read and edit, one IOC service per device,
+reachable from any Channel Access client (Phoebus, `caget`, pyepics, archivers). The IOCs
+keep running without the AI.
 
 Website and documentation: **https://b-decay.com** ([Docs](https://b-decay.com/docs.html)).
 This repository holds the **released installers** and the [changelog](CHANGELOG.md).
@@ -27,11 +26,13 @@ Older versions and release notes: [Releases](../../releases).
 
 ## Who it is for
 
-Labs, test benches and small facilities that want their instruments in EPICS without
-writing IOCs, database records and protocol files by hand. That includes power supplies,
-multimeters, DAQ units, PLCs, sensors and microcontrollers. EPICS experts save time on the
-routine part, and newcomers get a working, standard EPICS setup they can read and change
-later.
+Labs and facilities that use EPICS, or want to, and want to bring new instruments into it
+faster. The usual work of adding a device (records, protocol files, startup script, service,
+screens) is done by the assistant; you check and approve the result. It has been tested in
+nuclear applications.
+
+Typical devices: power supplies, multimeters, DAQ units, PLCs, sensors and microcontrollers
+that talk SCPI or a text protocol, or Modbus.
 
 ## How it works
 
@@ -47,8 +48,8 @@ Four steps. You only do the first and the last.
  3. AI    It tests         The draft starts in a sandbox and every channel is read back.
              |               Your running system is not touched.
              v
- 4. YOU   You approve      You see exactly what will change and the test result.
-                             Click Deploy, or don't.
+ 4. YOU   You approve      You see the diff of every file and the test result.
+                             It goes live only when you press Deploy.
 ```
 
 Then EPICS takes over: the instrument runs as an ordinary EPICS service, and every change
@@ -151,6 +152,7 @@ On Windows: `Get-FileHash EPICS-AI-Setup.exe -Algorithm SHA256` and compare with
 
 ## Status
 
-EPICS AI is a **preview**: it is in daily use in a lab, but expect rough edges, especially on
-Windows. The source code is not public. Questions and feedback: see
+EPICS AI is a **preview**. It has been tested in nuclear applications, where it has been
+reliable so far and has shortened the time needed to bring instruments into EPICS. Expect
+rough edges, especially on Windows. The source code is not public. Questions and feedback: see
 [b-decay.com](https://b-decay.com).
