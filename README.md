@@ -1,14 +1,15 @@
 # EPICS AI
 
-**Connect lab instruments to EPICS by describing them in plain words.**
+**The AI companion for EPICS control systems.**
 
-EPICS AI is an [EPICS 7](https://epics-controls.org) control system with an AI assistant built
-in. You tell it what you have ("a power supply on 192.168.1.20, I want voltage and current with
-a graph and an alarm above 2 A"). The assistant talks to the device, writes the EPICS IOC and
-a live dashboard, and tests them in a sandbox. Then it shows you exactly what will change, and
-**you** press Deploy. After that it is ordinary EPICS: the IOC runs as a service, keeps
-measuring when the AI is gone, and works with any EPICS client (CS-Studio / Phoebus, `caget`,
-pyepics, archivers).
+EPICS AI builds, deploys and runs the [EPICS](https://epics-controls.org) software for your
+lab instruments. Describe them in plain words. Nothing goes live until you approve it.
+
+EPICS is rock solid, but connecting even a simple sensor usually means writing several files
+in several languages by hand: days of expert time per instrument. With EPICS AI it takes a
+few minutes, and every file it writes is plain, standard EPICS that any expert can read and
+change. It works with any EPICS client (Phoebus, `caget`, pyepics, archivers) and keeps
+running when the AI is gone.
 
 Website and documentation: **https://b-decay.com** ([Docs](https://b-decay.com/docs.html)).
 This repository holds the **released installers** and the [changelog](CHANGELOG.md).
@@ -34,54 +35,24 @@ later.
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A["💬 <b>You describe</b><br/>the device"] --> B["🔍 <b>AI probes it</b><br/>who are you? (read-only)"]
-    B --> C["⚙️ <b>AI writes</b><br/>IOC + dashboard"]
-    C --> D["🧪 <b>Sandbox test</b><br/>every value read once"]
-    D --> E{"👤 <b>You review</b><br/>the diff"}
-    E -- Deploy --> F["✅ <b>Live in EPICS</b><br/>runs as a service"]
-    E -- change it --> C
+Four steps. You only do the first and the last.
+
+```
+ 1. YOU   Describe it      "A temperature logger on 192.168.1.30. I want the three
+             |               temperatures with a graph and an alarm above 40 °C."
+             v
+ 2. AI    It builds        It asks the instrument who it is, then writes the EPICS IOC,
+             |               the alarm limits and a dashboard into a draft.
+             v
+ 3. AI    It tests         The draft starts in a sandbox and every channel is read back.
+             |               Your running system is not touched.
+             v
+ 4. YOU   You approve      You see exactly what will change and the test result.
+                             Click Deploy, or don't.
 ```
 
-| Step | What happens |
-|---|---|
-| 💬 **Describe** | *"ESP32 sensor on 10.0.0.5:3333, temperature and humidity, alarm above 80 °C, with a graph"* |
-| 🔍 **Probe** | The assistant asks the device who it is (`*IDN?`), listens, reads Modbus registers. Probing never sends settings. |
-| ⚙️ **Write** | The IOC (`st.cmd`, records, protocol file, alarms), a web dashboard and a Phoebus display (`.bob`). |
-| 🧪 **Test** | A copy boots in a sandbox on private ports, and every value is read once. |
-| 👤 **Review** | You see the exact diff, the safety notes and the test result. Nothing goes live until you press **Deploy**. |
-| ✅ **Run** | One IOC service per device, started at boot, with a snapshot, rollback and an audit log for every change. |
-
-## How the parts fit together
-
-```mermaid
-flowchart TB
-    you(["👩‍🔬 You, in a browser"])
-    ai(["🤖 Claude Code or Codex<br/>your own subscription"])
-    clients(["📈 Any EPICS client<br/>Phoebus · caget · pyepics · archivers"])
-
-    subgraph box["🖥️ Your PC or Raspberry Pi"]
-        console["<b>AI console</b> :8090<br/>chat · devices · configuration · screens"]
-        gui["<b>Web GUI</b> :8080<br/>live panels · dashboards"]
-        tools["<b>EPICS AI tools</b><br/>probe · generate · validate · deploy"]
-        iocs["<b>EPICS 7 IOCs</b><br/>one per device"]
-    end
-
-    devices(["🔌 Your instruments<br/>TCP · serial · USB · Modbus"])
-
-    you --> console
-    you --> gui
-    console <--> ai
-    ai --> tools
-    tools --> iocs
-    gui --> iocs
-    clients --> iocs
-    iocs <--> devices
-```
-
-The AI only works through the EPICS AI tools, and a person approves every change. Once a
-device is deployed, it keeps running without the AI.
+Then EPICS takes over: the instrument runs as an ordinary EPICS service, and every change
+has a snapshot you can roll back to.
 
 ## What you get
 
