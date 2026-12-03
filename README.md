@@ -34,25 +34,54 @@ later.
 
 ## How it works
 
+```mermaid
+flowchart LR
+    A["💬 <b>You describe</b><br/>the device"] --> B["🔍 <b>AI probes it</b><br/>who are you? (read-only)"]
+    B --> C["⚙️ <b>AI writes</b><br/>IOC + dashboard"]
+    C --> D["🧪 <b>Sandbox test</b><br/>every value read once"]
+    D --> E{"👤 <b>You review</b><br/>the diff"}
+    E -- Deploy --> F["✅ <b>Live in EPICS</b><br/>runs as a service"]
+    E -- change it --> C
 ```
- You describe the device         "ESP32 sensor on 10.0.0.5:3333, temperature and humidity,
-          |                       alarm above 80 °C, with a graph"
-          v
- The assistant probes it         asks the device who it is (*IDN?), listens, reads Modbus
-          |                       registers; probing never sends settings
-          v
- It writes the IOC               st.cmd, records, protocol file, alarms, plus a dashboard
-          |                       (web) and a Phoebus display (.bob)
-          v
- It tests it in a sandbox        boots a copy on private ports and reads every value once
-          |
-          v
- You review and deploy           the exact diff, the safety notes, the test result:
-          |                       nothing goes live until you press Deploy
-          v
- Plain EPICS from here on        one IOC service per device, started at boot; snapshot,
-                                  rollback and an audit log for every change
+
+| Step | What happens |
+|---|---|
+| 💬 **Describe** | *"ESP32 sensor on 10.0.0.5:3333, temperature and humidity, alarm above 80 °C, with a graph"* |
+| 🔍 **Probe** | The assistant asks the device who it is (`*IDN?`), listens, reads Modbus registers. Probing never sends settings. |
+| ⚙️ **Write** | The IOC (`st.cmd`, records, protocol file, alarms), a web dashboard and a Phoebus display (`.bob`). |
+| 🧪 **Test** | A copy boots in a sandbox on private ports, and every value is read once. |
+| 👤 **Review** | You see the exact diff, the safety notes and the test result. Nothing goes live until you press **Deploy**. |
+| ✅ **Run** | One IOC service per device, started at boot, with a snapshot, rollback and an audit log for every change. |
+
+## How the parts fit together
+
+```mermaid
+flowchart TB
+    you(["👩‍🔬 You, in a browser"])
+    ai(["🤖 Claude Code or Codex<br/>your own subscription"])
+    clients(["📈 Any EPICS client<br/>Phoebus · caget · pyepics · archivers"])
+
+    subgraph box["🖥️ Your PC or Raspberry Pi"]
+        console["<b>AI console</b> :8090<br/>chat · devices · configuration · screens"]
+        gui["<b>Web GUI</b> :8080<br/>live panels · dashboards"]
+        tools["<b>EPICS AI tools</b><br/>probe · generate · validate · deploy"]
+        iocs["<b>EPICS 7 IOCs</b><br/>one per device"]
+    end
+
+    devices(["🔌 Your instruments<br/>TCP · serial · USB · Modbus"])
+
+    you --> console
+    you --> gui
+    console <--> ai
+    ai --> tools
+    tools --> iocs
+    gui --> iocs
+    clients --> iocs
+    iocs <--> devices
 ```
+
+The AI only works through the EPICS AI tools, and a person approves every change. Once a
+device is deployed, it keeps running without the AI.
 
 ## What you get
 
