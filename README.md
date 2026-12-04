@@ -10,6 +10,11 @@ result is standard EPICS: plain files you can read and edit, one IOC service per
 reachable from any Channel Access client (Phoebus, `caget`, pyepics, archivers). The IOCs
 keep running without the AI.
 
+<p align="center">
+  <img src="images/console.png" width="900"
+       alt="The AI console: a chat that connected a Keithley DAQ6510, the device list, and the instrument's live dashboard">
+</p>
+
 Website and documentation: **https://b-decay.com** ([Docs](https://b-decay.com/docs.html)).
 This repository holds the **released installers** and the [changelog](CHANGELOG.md).
 
@@ -18,9 +23,16 @@ This repository holds the **released installers** and the [changelog](CHANGELOG.
 | System | File |
 |---|---|
 | Windows 10 / 11, 64-bit (preview) | [EPICS-AI-Setup.exe](../../releases/latest/download/EPICS-AI-Setup.exe) |
-| Debian, Ubuntu, Raspberry Pi OS | [epics-ai.deb](../../releases/latest/download/epics-ai.deb) |
-| Other Linux | [epics-ai.tar.gz](../../releases/latest/download/epics-ai.tar.gz) |
+| Ubuntu, Debian, Linux PC (Intel / AMD, 64-bit) | [epics-ai-amd64.deb](../../releases/latest/download/epics-ai-amd64.deb) |
+| Raspberry Pi (64-bit Raspberry Pi OS) | [epics-ai-arm64.deb](../../releases/latest/download/epics-ai-arm64.deb) |
+| Linux PC, without installing a package | [epics-ai-linux-amd64.tar.gz](../../releases/latest/download/epics-ai-linux-amd64.tar.gz) |
+| Raspberry Pi, without installing a package | [epics-ai-linux-arm64.tar.gz](../../releases/latest/download/epics-ai-linux-arm64.tar.gz) |
 | Checksums | [SHA256SUMS.txt](../../releases/latest/download/SHA256SUMS.txt) |
+
+Which one? On Windows, the `.exe`. On a normal Linux PC (`uname -m` prints `x86_64`), the
+`amd64` file. On a Raspberry Pi 4 or 5 running the 64-bit system (`uname -m` prints
+`aarch64`), the `arm64` file. The 32-bit Raspberry Pi OS is not supported. Choose the `.deb`
+if you can use `apt`; the `.tar.gz` holds the same files for when you cannot install a package.
 
 Older versions and release notes: [Releases](../../releases).
 
@@ -54,6 +66,21 @@ Four steps. You only do the first and the last.
 
 Then EPICS takes over: the instrument runs as an ordinary EPICS service, and every change
 has a snapshot you can roll back to.
+
+Step 4 in the console: what will change, the test result and the safety notes, then Deploy.
+
+<p align="center">
+  <img src="images/deploy.png" width="420"
+       alt="The Deploy dialog: validation passed, the files that will be added, safety notes, and the Deploy button">
+</p>
+
+How the parts connect: the assistant works only through the EPICS AI tools and writes
+drafts; your Deploy click installs them as EPICS IOCs.
+
+<p align="center">
+  <img src="images/architecture.png" width="900"
+       alt="Architecture: you, the AI console, the AI assistant, EPICS AI tools, drafts and sandbox, EPICS IOCs, dashboards and your instruments">
+</p>
 
 ## What you get
 
@@ -91,8 +118,9 @@ has a snapshot you can roll back to.
 
 ## What you need
 
-- **Windows 10 / 11 (64-bit)**, or **Debian / Ubuntu / Raspberry Pi OS** on a PC or a
-  Raspberry Pi (tested on a Raspberry Pi 5).
+- **Windows 10 / 11 (64-bit)**, or on Linux **Ubuntu 22.04 or newer, Debian 12 or newer, or
+  Raspberry Pi OS 64-bit** (Bookworm or newer), on a PC (amd64) or a Raspberry Pi (arm64; tested
+  on a Raspberry Pi 5). The packages bring their own Python.
 - **An AI subscription of your own**: Claude Code (Claude Pro / Max) or Codex (ChatGPT). You
   sign in from the console's Accounts page. Without it, EPICS, the GUI and dashboards still
   work; only the assistant is unavailable.
@@ -113,19 +141,20 @@ and uninstalls.
 **Debian, Ubuntu, Raspberry Pi OS:**
 
 ```bash
-sudo apt install ./epics-ai.deb
+sudo apt install ./epics-ai-amd64.deb     # on a Raspberry Pi: ./epics-ai-arm64.deb
 epics-ai-setup        # as the user who will run EPICS (not root): builds EPICS into ~/EPICS
 ```
 
-**Other Linux:**
+**Other Debian-family Linux:**
 
 ```bash
-tar xzf epics-ai.tar.gz && cd epics-ai-*/ && ./install.sh
+tar xzf epics-ai-linux-amd64.tar.gz && cd epics-ai-*/ && ./install.sh   # arm64: epics-ai-linux-arm64.tar.gz
 ```
 
 Then open http://localhost:8090 on that computer and sign in as `admin`. The first password
-is in `~/EPICS/console/state/initial-password`; change it on the Settings page. The services
-start at boot.
+is in `~/EPICS/console/state/initial-password` (for the `.tar.gz`, in
+`console/state/initial-password` of the extracted folder, `epics-ai-<version>/`); change it on
+the Settings page. The services start at boot.
 
 ## First steps
 
@@ -138,8 +167,24 @@ start at boot.
 ## Update
 
 - **Windows:** run the new `EPICS-AI-Setup.exe`. Your data is kept.
-- **Linux:** `sudo apt install ./epics-ai.deb`, then run `epics-ai-setup` again. It updates
-  the program and keeps your IOCs, screens and settings.
+- **Linux (`.deb`):** `sudo apt install ./epics-ai-amd64.deb` (or `arm64`), then run
+  `epics-ai-setup` again, from a terminal or ssh. If you installed into another folder than
+  `~/EPICS` (`epics-ai-setup DIR`), pass the same folder again: `epics-ai-setup DIR`.
+- **Linux (`.tar.gz`):** extract the new release next to the old one and run its updater on
+  the folder you installed, from a terminal or ssh (it needs `rsync`):
+
+  ```bash
+  tar xzf epics-ai-linux-amd64.tar.gz    # makes a folder epics-ai-<version>/
+  new=epics-ai-0.3.0                     # the folder it made
+  old=/path/to/your/installation        # the folder you installed before
+  EPICS_AI_SOURCE="$PWD/$new" "$new/packaging/linux/epics-ai-setup" "$old"
+  ```
+
+  Your installation stays in the old folder; the extracted new one can be deleted afterwards.
+
+Both stop the GUI and the console while they replace the program, start them again at the
+end, and remove files the old version had and the new one does not. They keep your IOCs,
+screens and settings files.
 
 ## Check a download
 
