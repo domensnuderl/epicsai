@@ -8,9 +8,9 @@ downloads repository. Write the section before you push the tag.
 
 Compiled Linux packages.
 
-- Linux packages are now built per architecture: `epics-ai-amd64.deb` for a PC and
-  `epics-ai-arm64.deb` for a Raspberry Pi (64-bit Raspberry Pi OS). Tarballs for both are
-  `epics-ai-linux-amd64.tar.gz` and `epics-ai-linux-arm64.tar.gz`. 32-bit Raspberry Pi OS is not
+- Linux packages are now built per architecture: `epics-ai-amd64.deb` for 64-bit Intel / AMD
+  Linux and `epics-ai-arm64.deb` for 64-bit ARM Linux. Tarballs for both are
+  `epics-ai-linux-amd64.tar.gz` and `epics-ai-linux-arm64.tar.gz`. 32-bit systems are not
   supported. The old `epics-ai.deb` and `epics-ai.tar.gz` are gone.
 - The packages bring their own Python 3.13, so the version of the system Python no longer
   matters, and the packages you installed into the system do not affect EPICS AI.
