@@ -23,15 +23,14 @@ This repository holds the **released installers** and the [changelog](CHANGELOG.
 | System | File |
 |---|---|
 | Windows 10 / 11, 64-bit (preview) | [EPICS-AI-Setup.exe](../../releases/latest/download/EPICS-AI-Setup.exe) |
-| Ubuntu, Debian, Linux PC (Intel / AMD, 64-bit) | [epics-ai-amd64.deb](../../releases/latest/download/epics-ai-amd64.deb) |
-| Raspberry Pi (64-bit Raspberry Pi OS) | [epics-ai-arm64.deb](../../releases/latest/download/epics-ai-arm64.deb) |
-| Linux PC, without installing a package | [epics-ai-linux-amd64.tar.gz](../../releases/latest/download/epics-ai-linux-amd64.tar.gz) |
-| Raspberry Pi, without installing a package | [epics-ai-linux-arm64.tar.gz](../../releases/latest/download/epics-ai-linux-arm64.tar.gz) |
+| Linux, Intel / AMD 64-bit (Ubuntu, Debian) | [epics-ai-amd64.deb](../../releases/latest/download/epics-ai-amd64.deb) |
+| Linux, ARM 64-bit (Ubuntu, Debian) | [epics-ai-arm64.deb](../../releases/latest/download/epics-ai-arm64.deb) |
+| Linux, Intel / AMD 64-bit, without installing a package | [epics-ai-linux-amd64.tar.gz](../../releases/latest/download/epics-ai-linux-amd64.tar.gz) |
+| Linux, ARM 64-bit, without installing a package | [epics-ai-linux-arm64.tar.gz](../../releases/latest/download/epics-ai-linux-arm64.tar.gz) |
 | Checksums | [SHA256SUMS.txt](../../releases/latest/download/SHA256SUMS.txt) |
 
-Which one? On Windows, the `.exe`. On a normal Linux PC (`uname -m` prints `x86_64`), the
-`amd64` file. On a Raspberry Pi 4 or 5 running the 64-bit system (`uname -m` prints
-`aarch64`), the `arm64` file. The 32-bit Raspberry Pi OS is not supported. Choose the `.deb`
+Which one? On Windows, the `.exe`. On Linux, `uname -m` tells you: `x86_64` needs the
+`amd64` file, `aarch64` the `arm64` file. 32-bit systems are not supported. Choose the `.deb`
 if you can use `apt`; the `.tar.gz` holds the same files for when you cannot install a package.
 
 Older versions and release notes: [Releases](../../releases).
@@ -118,9 +117,9 @@ drafts; your Deploy click installs them as EPICS IOCs.
 
 ## What you need
 
-- **Windows 10 / 11 (64-bit)**, or on Linux **Ubuntu 22.04 or newer, Debian 12 or newer, or
-  Raspberry Pi OS 64-bit** (Bookworm or newer), on a PC (amd64) or a Raspberry Pi (arm64; tested
-  on a Raspberry Pi 5). The packages bring their own Python.
+- **Windows 10 / 11 (64-bit)**, or **Linux: Ubuntu 22.04 or newer, Debian 12 or newer**, or
+  another Debian-based 64-bit Linux, on Intel / AMD (amd64) or ARM (arm64). The packages bring
+  their own Python.
 - **An AI subscription of your own**: Claude Code (Claude Pro / Max) or Codex (ChatGPT). You
   sign in from the console's Accounts page. Without it, EPICS, the GUI and dashboards still
   work; only the assistant is unavailable.
@@ -138,10 +137,10 @@ Then open http://localhost:8090 and sign in as `admin` with the password shown a
 setup. Your data (IOCs, screens, settings) is kept in `C:\EPICS-AI\data`, also across updates
 and uninstalls.
 
-**Debian, Ubuntu, Raspberry Pi OS:**
+**Linux (Debian, Ubuntu):**
 
 ```bash
-sudo apt install ./epics-ai-amd64.deb     # on a Raspberry Pi: ./epics-ai-arm64.deb
+sudo apt install ./epics-ai-amd64.deb     # on ARM: ./epics-ai-arm64.deb
 epics-ai-setup        # as the user who will run EPICS (not root): builds EPICS into ~/EPICS
 ```
 
